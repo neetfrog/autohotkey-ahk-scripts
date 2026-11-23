@@ -1,120 +1,77 @@
-#NoEnv
-#Warn
+#Requires AutoHotkey v2.0
 #SingleInstance Force
-SendMode Input
-SetWorkingDir %A_ScriptDir%
-SetTitleMatchMode, 2
 
-; ============================================================
-; INITIALIZATION
-; AutoHotkey v1.1
-; ============================================================
+SetWorkingDir(A_ScriptDir)
+SendMode("Input")
 
+; Disable CapsLock toggle and track physical hold state
+SetCapsLockState("AlwaysOff")
+CapsLockHeld := false
 
-; ============================================================
-; CAPSLOCK LAYER
-; CapsLock acts as a modifier, not a toggle.
-; ============================================================
+*CapsLock:: {
+    global CapsLockHeld := true
+}
 
-*CapsLock::Return
+*CapsLock up:: {
+    global CapsLockHeld := false
+}
 
+; Backtick = Escape
+SC029::Send("{Escape}")
 
+; CapsLock navigation, function, and volume layer
+#HotIf CapsLockHeld
 
-#If GetKeyState("CapsLock", "P")
+SC029::SendText("``")
 
-    ; Arrow keys
-    j::Left
-    k::Down
-    l::Right
-    i::Up
+*j::Send("{Blind}{Left}")
+*k::Send("{Blind}{Down}")
+*l::Send("{Blind}{Right}")
+*i::Send("{Blind}{Up}")
 
-    ; Editing
-    Backspace::Delete
-    u::^Left
-    o::^Right
-    h::Home
-    `;::End
+*Backspace::Send("{Blind}{Delete}")
 
-    ; Function keys
-    1::F1
-    2::F2
-    3::F3
-    4::F4
-    5::F5
-    6::F6
-    7::F7
-    8::F8
-    9::F9
-    0::F10
-    -::F11
-    =::F12
+*1::Send("{Blind}{F1}")
+*2::Send("{Blind}{F2}")
+*3::Send("{Blind}{F3}")
+*4::Send("{Blind}{F4}")
+*5::Send("{Blind}{F5}")
+*6::Send("{Blind}{F6}")
+*7::Send("{Blind}{F7}")
+*8::Send("{Blind}{F8}")
+*9::Send("{Blind}{F9}")
+*0::Send("{Blind}{F10}")
+*-::Send("{Blind}{F11}")
+*=::Send("{Blind}{F12}")
 
-#If
+*WheelDown::SendEvent("{Volume_Down}")
+*WheelUp::SendEvent("{Volume_Up}")
+*MButton::SendEvent("{Volume_Mute}")
 
+#HotIf
 
-; ============================================================
-; GLOBAL SHORTCUTS
-; ============================================================
+;;;;;;;;;
 
-; Win + Alt + F4 equivalent: Alt + F4
-!4::SendInput, !{F4}
+; Alt + 4 = Alt + F4
+!4::Send("!{F4}")
 
+;;;;;;;;;
 
-; ============================================================
-; VOLUME CONTROL
-; Win + mouse wheel / middle button
-; ============================================================
+; Sleep / Hibernate
+#h::DllCall("PowrProf\SetSuspendState", "int", 1, "int", 0, "int", 0)
+#y::DllCall("PowrProf\SetSuspendState", "int", 0, "int", 1, "int", 0)
 
-#WheelDown::SendInput, {Volume_Down}
-#WheelUp::SendInput, {Volume_Up}
-#MButton::SendInput, {Volume_Mute}
+;;;;;;;;;
 
+; Quick script reload
+#Esc::Reload()
 
-; ============================================================
-; ESCAPE
-; Tap  = Escape
-; Hold = Minimize active window
-; ============================================================
+;;;;;;;;;
 
-$Escape::
-    KeyWait, Escape, T0.5
+; Lightroom shortcuts
+#HotIf WinActive("ahk_exe Lightroom.exe")
 
-    if (ErrorLevel)
-    {
-        WinMinimize, A
-        KeyWait, Escape
-    }
-    else
-    {
-        SendInput, {Escape}
-    }
-Return
+PgDn::Send("{NumpadSub}")
+PgUp::Send("{NumpadAdd}")
 
-
-; ============================================================
-; POWER CONTROLS
-; Win + H = Hibernate
-; Win + Y = Sleep
-; ============================================================
-
-#h::
-    DllCall("PowrProf\SetSuspendState", "Int", 1, "Int", 0, "Int", 0)
-Return
-
-#y::
-    DllCall("PowrProf\SetSuspendState", "Int", 0, "Int", 1, "Int", 0)
-Return
-
-
-; ============================================================
-; ADOBE LIGHTROOM CLASSIC
-; Page Down = Previous adjustment
-; Page Up   = Next adjustment
-; ============================================================
-
-#IfWinActive ahk_exe Lightroom.exe
-
-    PgDn::SendInput, {NumpadSub}
-    PgUp::SendInput, {NumpadAdd}
-
-#IfWinActive
+#HotIf
