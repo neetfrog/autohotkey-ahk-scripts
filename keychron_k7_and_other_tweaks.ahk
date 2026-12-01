@@ -4,23 +4,16 @@
 SetWorkingDir(A_ScriptDir)
 SendMode("Input")
 
-; Disable CapsLock toggle and track physical hold state
+; Keep CapsLock toggle off and swallow press/release events
 SetCapsLockState("AlwaysOff")
-CapsLockHeld := false
-
-*CapsLock:: {
-    global CapsLockHeld := true
-}
-
-*CapsLock up:: {
-    global CapsLockHeld := false
-}
+*CapsLock::Return
+*CapsLock up::Return
 
 ; Backtick = Escape
 SC029::Send("{Escape}")
 
 ; CapsLock navigation, function, and volume layer
-#HotIf CapsLockHeld
+#HotIf GetKeyState("CapsLock", "P")
 
 SC029::SendText("``")
 
