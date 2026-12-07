@@ -1,8 +1,12 @@
+
 #Requires AutoHotkey v2.0
 #SingleInstance Force
 
 SetWorkingDir(A_ScriptDir)
-SendMode("Input")
+
+; More compatible input mode for games
+SendMode("Event")
+SetKeyDelay(0, 30)
 
 ; Keep CapsLock toggle off and swallow press/release events
 SetCapsLockState("AlwaysOff")
@@ -10,33 +14,37 @@ SetCapsLockState("AlwaysOff")
 *CapsLock up::Return
 
 ; Backtick = Escape
-SC029::Send("{Escape}")
+SC029::SendEvent("{Escape}")
 
 ; CapsLock navigation, function, and volume layer
 #HotIf GetKeyState("CapsLock", "P")
 
-SC029::SendText("``")
+SC029::SendEvent("``")
 
-*j::Send("{Blind}{Left}")
-*k::Send("{Blind}{Down}")
-*l::Send("{Blind}{Right}")
-*i::Send("{Blind}{Up}")
+; Arrow navigation
+*j::SendEvent("{Left}")
+*k::SendEvent("{Down}")
+*l::SendEvent("{Right}")
+*i::SendEvent("{Up}")
 
-*Backspace::Send("{Blind}{Delete}")
+; Delete
+*Backspace::SendEvent("{Delete}")
 
-*1::Send("{Blind}{F1}")
-*2::Send("{Blind}{F2}")
-*3::Send("{Blind}{F3}")
-*4::Send("{Blind}{F4}")
-*5::Send("{Blind}{F5}")
-*6::Send("{Blind}{F6}")
-*7::Send("{Blind}{F7}")
-*8::Send("{Blind}{F8}")
-*9::Send("{Blind}{F9}")
-*0::Send("{Blind}{F10}")
-*-::Send("{Blind}{F11}")
-*=::Send("{Blind}{F12}")
+; Function keys
+*1::SendEvent("{F1}")
+*2::SendEvent("{F2}")
+*3::SendEvent("{F3}")
+*4::SendEvent("{F4}")
+*5::SendEvent("{F5}")
+*6::SendEvent("{F6}")
+*7::SendEvent("{F7}")
+*8::SendEvent("{F8}")
+*9::SendEvent("{F9}")
+*0::SendEvent("{F10}")
+*-::SendEvent("{F11}")
+*=::SendEvent("{F12}")
 
+; Volume control
 *WheelDown::SendEvent("{Volume_Down}")
 *WheelUp::SendEvent("{Volume_Up}")
 *MButton::SendEvent("{Volume_Mute}")
@@ -46,7 +54,7 @@ SC029::SendText("``")
 ;;;;;;;;;
 
 ; Alt + 4 = Alt + F4
-!4::Send("!{F4}")
+!4::SendEvent("!{F4}")
 
 ;;;;;;;;;
 
@@ -64,7 +72,7 @@ SC029::SendText("``")
 ; Lightroom shortcuts
 #HotIf WinActive("ahk_exe Lightroom.exe")
 
-PgDn::Send("{NumpadSub}")
-PgUp::Send("{NumpadAdd}")
+PgDn::SendEvent("{NumpadSub}")
+PgUp::SendEvent("{NumpadAdd}")
 
 #HotIf
