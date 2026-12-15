@@ -1,7 +1,8 @@
 #Requires AutoHotkey v2.0
 #SingleInstance Force
+#UseHook
 
-; Auto-elevate to administrator so elevated games and apps accept input
+; Auto-elevate to administrator
 if !A_IsAdmin {
     try Run("*RunAs `"" A_ScriptFullPath "`"")
     ExitApp()
@@ -11,27 +12,42 @@ SetWorkingDir(A_ScriptDir)
 SendMode("Input")
 SetKeyDelay(25, 40)
 
-; Keep CapsLock toggle off and swallow press/release events
+; Keep CapsLock permanently off
 SetCapsLockState("AlwaysOff")
+
+; CapsLock interception
 *CapsLock::Return
 *CapsLock up::Return
 
-; Fast key send for snappy desktop navigation and editing
+; Fast key send
 SendFastKey(keyName) {
     SendEvent("{" keyName "}")
 }
 
-; Explicit press-and-hold helper for games that drop fast keystrokes
+; Game-compatible key send
 SendGameKey(keyName) {
     SendEvent("{" keyName " down}")
     Sleep(35)
     SendEvent("{" keyName " up}")
 }
 
+; Reliable volume controls
+VolumeDown() {
+    SendEvent("{Volume_Down}")
+}
+
+VolumeUp() {
+    SendEvent("{Volume_Up}")
+}
+
+VolumeMute() {
+    SendEvent("{Volume_Mute}")
+}
+
 ; Backtick = Escape
 SC029::SendEvent("{Escape}")
 
-; CapsLock navigation, function, and volume layer
+; CapsLock navigation and function layer
 #HotIf GetKeyState("CapsLock", "P")
 
 SC029::SendEvent("{Text}``")
@@ -56,9 +72,10 @@ SC029::SendEvent("{Text}``")
 *-::SendGameKey("F11")
 *=::SendGameKey("F12")
 
-*WheelDown::SendEvent("{Volume_Down}")
-*WheelUp::SendEvent("{Volume_Up}")
-*MButton::SendEvent("{Volume_Mute}")
+; Volume controls
+*WheelDown::VolumeDown()
+*WheelUp::VolumeUp()
+*MButton::VolumeMute()
 
 #HotIf
 
