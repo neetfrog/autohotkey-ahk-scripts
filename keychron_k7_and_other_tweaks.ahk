@@ -2,6 +2,10 @@
 #SingleInstance Force
 #UseHook
 
+; Prevent excessive hotkey warnings
+A_MaxHotkeysPerInterval := 200
+A_HotkeyInterval := 2000
+
 ; Auto-elevate to administrator
 if !A_IsAdmin {
     try Run("*RunAs `"" A_ScriptFullPath "`"")
@@ -29,19 +33,6 @@ SendGameKey(keyName) {
     SendEvent("{" keyName " down}")
     Sleep(35)
     SendEvent("{" keyName " up}")
-}
-
-; Reliable volume controls
-VolumeDown() {
-    SendEvent("{Volume_Down}")
-}
-
-VolumeUp() {
-    SendEvent("{Volume_Up}")
-}
-
-VolumeMute() {
-    SendEvent("{Volume_Mute}")
 }
 
 ; Backtick = Escape
@@ -72,10 +63,10 @@ SC029::SendEvent("{Text}``")
 *-::SendGameKey("F11")
 *=::SendGameKey("F12")
 
-; Volume controls
-*WheelDown::VolumeDown()
-*WheelUp::VolumeUp()
-*MButton::VolumeMute()
+; Fast volume controls
+*WheelDown::SendInput("{Volume_Down}")
+*WheelUp::SendInput("{Volume_Up}")
+*MButton::SendInput("{Volume_Mute}")
 
 #HotIf
 
